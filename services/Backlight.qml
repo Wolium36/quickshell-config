@@ -11,10 +11,8 @@ Singleton {
     property real maxBrightness: 100
     property real percentage: maxBrightness > 0 ? (currBrightness / maxBrightness) : 0
     
-    // NOWOŚĆ: Tutaj zapiszemy nazwę Twojego monitora
-    property string monitorName: "Monitor"
+    property string monitorName: "Display"
 
-    // Proces do czytania jasności na starcie systemu
     Process {
         id: readCurrentProc
         stdout: SplitParser {
@@ -28,13 +26,11 @@ Singleton {
             }
         }
     }
-
-    // NOWOŚĆ: Proces wykrywający nazwę monitora sprzętowo
+    
     Process {
         id: detectMonitorProc
         stdout: SplitParser {
             onRead: data => {
-                // ddcutil detect zwraca m.in. linię "Model:           GIGABYTE G24F"
                 let match = data.match(/Model:\s+(.+)/);
                 if (match && match[1]) {
                     root.monitorName = match[1].trim();
@@ -45,10 +41,9 @@ Singleton {
 
     Component.onCompleted: {
         readCurrentProc.exec(["ddcutil", "getvcp", "10", "-t"]);
-        detectMonitorProc.exec(["ddcutil", "detect"]); // Wykryj nazwę przy starcie
+        detectMonitorProc.exec(["ddcutil", "detect"]);
     }
-
-    // Proces do wprowadzania zmian w tle
+    
     Process {
         id: brightnessProc
     }

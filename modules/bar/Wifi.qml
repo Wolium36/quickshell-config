@@ -17,7 +17,7 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         sourceSize.width: 20
         sourceSize.height: 20
-        source: Services.Wifi.icon  // ← już zawiera pełną ścieżkę z Quickshell.shellDir
+        source: Services.Wifi.icon
 
         MouseArea {
             id: root

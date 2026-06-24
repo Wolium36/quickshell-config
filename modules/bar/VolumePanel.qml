@@ -51,13 +51,14 @@ CustomPanel {
                     text: "Sound"
                     color: Colors.foreground
                     font.pixelSize: 14
-                    font.weight: 700
+                    font.weight: Font.Bold
                     Layout.fillWidth: true
                 }
 
                 Text {
                     text: Math.round(Services.AudioService.volume * 100) + "%"
                     color: Colors.foreground
+                    font.weight: Font.Bold
                     font.pixelSize: 12
                 }
             }
@@ -70,13 +71,13 @@ CustomPanel {
                 Layout.bottomMargin: 4
                 spacing: 8
 
-                // NAPRAWIONO: anchors zmienione na Layout.alignment
-                Image {
-                    Layout.alignment: Qt.AlignVCenter
-                    source: Quickshell.shellDir + "/icons/volume-0.svg"
-                    sourceSize.width: 24
-                    sourceSize.height: 24
-                }
+                    Image {
+                        Layout.alignment: Qt.AlignVCenter
+                        source: Quickshell.shellDir + "/icons/volume-0-fill.svg"
+                        sourceSize.width: 24
+                        sourceSize.height: 24
+                    }
+                
 
                 // Track
                 Item {
@@ -114,17 +115,21 @@ CustomPanel {
                     }
 
                     // Handle
-                    Rectangle {
-                        x: (parent.width - width) * (Services.AudioService.muted ? 0 : Services.AudioService.volume)
+Rectangle {
+                        // Wyśrodkowanie pozycji suwaka względem jego własnego środka
+                        x: (parent.width * Services.AudioService.volume) - (width / 2)
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 3
-                        height: 3
-                        radius: 5
+                        width: 12
+                        height: 12
+                        radius: 6
                         color: Colors.foreground
+                        
+                        // Delikatny cień/obwódka dla lepszej widoczności
+                        border.width: 1
+                        border.color: "#20000000"
+
                         Behavior on x {
-                            NumberAnimation {
-                                duration: 80
-                            }
+                            NumberAnimation { duration: 80 }
                         }
                     }
 
@@ -168,7 +173,9 @@ CustomPanel {
                     sourceSize.height: 24
                 }
             }
-Rectangle { Layout.fillWidth: true; height: 1; color: Colors.active; Layout.topMargin: 2; Layout.bottomMargin: 2 }
+            
+            Seperator{}
+            
             // ── DEVICES ──
             Repeater {
                 model: topLevel.devices
@@ -224,7 +231,6 @@ Rectangle { Layout.fillWidth: true; height: 1; color: Colors.active; Layout.topM
                                 opacity: deviceItem.active ? 1.0 : 0.5
                                 Behavior on opacity { NumberAnimation { duration: 150 } }
                             }
-
                             // 2. PO ŚRODKU: Nazwa urządzenia (wypełnia wolną przestrzeń)
                             Text {
                                 text: deviceItem.modelData.description || deviceItem.modelData.name
@@ -262,12 +268,12 @@ Rectangle { Layout.fillWidth: true; height: 1; color: Colors.active; Layout.topM
                 }
             }
 
-            Rectangle { Layout.fillWidth: true; height: 1; color: Colors.active; Layout.topMargin: 2; Layout.bottomMargin: 2 }
+            Seperator{}
 
             // ── SOUND PREFERENCES ──
             Rectangle {
-                Layout.fillWidth: true
                 height: 32
+                Layout.fillWidth: true
                 radius: 5
                 color: "transparent"
                 Behavior on color { ColorAnimation { duration: 150 } }
@@ -277,7 +283,7 @@ Rectangle { Layout.fillWidth: true; height: 1; color: Colors.active; Layout.topM
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
                     spacing: 6
-                anchors.leftMargin: 12
+                    anchors.leftMargin: 12
                     
                     Image { 
                         source: Quickshell.shellDir + "/icons/sliders.svg"

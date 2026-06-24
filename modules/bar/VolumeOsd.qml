@@ -10,7 +10,9 @@ import qs.theme
 
 CustomOsd {
     id: osdRoot
+    
     ColumnLayout {
+        id: mainLayout
         width: 300
         anchors.centerIn: parent
         spacing: 6
@@ -23,9 +25,17 @@ CustomOsd {
         }
 
         Connections {
+            // Bezpieczne powiązanie z obiektem audio
             target: Services.AudioService.sink ? Services.AudioService.sink.audio : null
 
+            // Reakcja na zmianę głośności
             function onVolumeChanged() {
+                osdTriggered = true;
+                hideOsdTimer.restart();
+            }
+
+            // Reakcja na zmianę wyciszenia (Mute)
+            function onMutedChanged() {
                 osdTriggered = true;
                 hideOsdTimer.restart();
             }
@@ -40,16 +50,16 @@ CustomOsd {
                 text: Services.AudioService.sink ? (Services.AudioService.sink.description || Services.AudioService.sink.name) : "Brak urządzenia"
                 color: Colors.foreground
                 font.pixelSize: 12
-                font.weight: Font.Medium
+                font.weight: Font.Bold
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
 
             Text {
                 text: Services.AudioService.muted ? "Mute" : Math.round(Services.AudioService.volume * 100) + "%"
-                color: Services.AudioService.muted ? Colors.red : Colors.foreground
+                color: Colors.foreground
                 font.pixelSize: 12
-                font.weight: Font.Medium
+                font.weight: Font.Bold
             }
         }
 
@@ -59,15 +69,17 @@ CustomOsd {
 
             Image {
                 Layout.alignment: Qt.AlignVCenter
-                source: Quickshell.shellDir + "/icons/volume-0.svg"
+                source: Quickshell.shellDir + "/icons/volume-0-fill.svg"
                 sourceSize.width: 24
                 sourceSize.height: 24
             }
 
             Item {
+                id: sliderTrack
                 Layout.fillWidth: true
                 Layout.preferredHeight: 24
 
+                // Tło suwaka
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
@@ -76,6 +88,7 @@ CustomOsd {
                     color: "#30ffffff"
                 }
 
+                // Wypełnienie suwaka
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width * (Services.AudioService.muted ? 0 : Services.AudioService.volume)
@@ -83,21 +96,24 @@ CustomOsd {
                     radius: 2
                     color: Colors.foreground
                     opacity: Services.AudioService.muted ? 0.3 : 1.0
+                    
                     Behavior on width { NumberAnimation { duration: 80 } }
                     Behavior on opacity { NumberAnimation { duration: 150 } }
                 }
 
-                // Tick dots every 10% — below the track
+                // Kropki podziałki co 10%
                 Repeater {
                     model: 11
                     Rectangle {
-                        x: parent.width * (index / 10) - width / 2
+                        // Poprawione odwołanie do sliderTrack.width zamiast parent.width
+                        x: sliderTrack.width * (index / 10) - width / 2
                         anchors.top: parent.top
-                        anchors.topMargin: 20
+                        anchors.topMargin: 18 // Zmniejszone z 20, by kropki nie uciekały na dół
                         width: 3
                         height: 3
-                        radius: 2
+                        radius: 1.5
                         color: (index * 10) <= (Services.AudioService.muted ? 0 : Math.round(Services.AudioService.volume * 100)) ? Colors.foreground : Colors.inactive
+                        
                         Behavior on color { ColorAnimation { duration: 80 } }
                     }
                 }

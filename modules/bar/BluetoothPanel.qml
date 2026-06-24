@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell.Bluetooth
 import Quickshell.Io
@@ -11,141 +12,114 @@ CustomPanel {
     id: topLevel 
 
     property var bluetoothAdapter: Bluetooth.defaultAdapter
-    property var bluetoothDevices:  bluetoothAdapter.devices
-
-    
-    property var test: {
-        console.info(bluetoothAdapter.discovering)
-    
-    }
-    
+    property var bluetoothDevices: bluetoothAdapter ? bluetoothAdapter.devices : []
     property bool bluetoothOn: true
     
-    
-    function getBluetoothIcon(icon): string{
-        console.info(icon)
-        switch(icon){
-            case "audio-headset":
-                return ""
-            default:
-                return ""
+    // Funkcja dostępna globalnie dla pod-komponentów przez topLevel.getBluetoothIcon()
+    function getBluetoothIcon(icon) {
+        switch(icon) {
+            case "audio-headset": return ""
+            case "audio-card": return ""
+            case "input-keyboard": return ""
+            case "input-mouse": return ""
+            default: return ""
         }
     }
 
-    Rectangle {
+    Item {
         width: 400
-        height: 400
-        radius: 10
-        color: "transparent"
+        height: mainCol.implicitHeight + 24
 
+        Process { id: bluetoothProc }
 
-    Process {
-        id: bluetoothProc
-    }
-        Column {
-            width: 380
-            height: 200
-            anchors.top: parent.top
-            anchors.topMargin: 10
-            anchors.horizontalCenter: parent.horizontalCenter
+        ColumnLayout {
+            id: mainCol
+            anchors {
+                top: parent.top
+                left: parent.left
+                right: parent.right
+                margins: 12
+            }
+            spacing: 12
             
-            spacing: 10
-            
-            Item{
-                width: 380        
-                height: 13
+            // ── NAGŁÓWEK SEKCI ──
+            RowLayout {
+                Layout.fillWidth: true
                 
-                Text{
+                Text {
                     text: "Bluetooth"
-
-                    font.weight: 700
+                    font.weight: Font.Bold
                     color: "white"
-                    font.pixelSize: 13
+                    font.pixelSize: 14
+                    Layout.fillWidth: true
                 }
 
-                Row{
-                    anchors.top: parent.top
-                    anchors.right: parent.right
-                    spacing: 10
-                    Rectangle{
-                        width: 65
-                        height: 19
-                        radius: 999
-                        color: "#A0252525"
-
-                        Text{
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: " Scan"
-                            color: "white"
-                            font.pixelSize: 13
-                        }
+                Image{
+                    Layout.alignment: Qt.AlignVCenter
+                    source: Quickshell.shellDir + "/icons/refresh.svg"
+                    opacity: refreshArea.containsMouse ?  1 : 0.4
+                    sourceSize.width: 20
+                    sourceSize.height: 20
                     
-                        MouseArea{
-                            id: mouseAreaScan
-                            anchors.fill: parent
-
-                        
-                            onClicked: (mouse) => {
-                                if(mouse.button === Qt.LeftButton){
-                                    console.info(bluetoothAdapter.state.toString())
+                    MouseArea {
+                        id: refreshArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                                                    onClicked: {
+                                if (bluetoothAdapter) {
+                                    bluetoothAdapter.discoverable = !bluetoothAdapter.discoverable
                                 }
                             }
-                        }     
                     }
+
+                    Behavior on opacity { NumberAnimation { duration: 100 } }
+                }
+
                 
-                    Rectangle{
-                        anchors.top: parent.top
-                        width: 38
-                        height: 19
+                Rectangle {
+                    width: 36
+                    height: 20
+                    radius: 10
+                    color: bluetoothOn ? Colors.green : Colors.red
+                    Layout.alignment: Qt.AlignVCenter
 
-                        radius: 100
-                        
-                        color: bluetoothOn ? Colors.green : Colors.inactive
+                    Rectangle {
+                        x: bluetoothOn? 17 : 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 16
+                        height: 16
+                        radius: 8
+                        color: "white"
 
-                        Rectangle{
-                            id: buttonToggle
-                            anchors.right: parent.right
-                            width: 19
-                            height: 19
-                            color: "#ffffff"
-                            radius: 100   
-                        }
-                        
-                        MouseArea{
-                            id: mouseArea
-                            anchors.fill: parent
-
-                            
-                            onClicked: (mouse) => {
-                                if(mouse.button === Qt.LeftButton){
-                                    if(bluetoothOn == true){
-                                        buttonToggle.anchors.right = parent.horizontalCenter
-                                    }else{
-                                        buttonToggle.anchors.right = parent.right
-                                    }
-
-                                    bluetoothOn = !bluetoothOn
-                                }
+                        Behavior on x {
+                            NumberAnimation {
+                                duration: 150
+                                easing.type: Easing.OutCubic
                             }
-                        } 
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bluetoothOn = !bluetoothOn
                     }
                 }
             }
             
+            // ── SEKCJA: SPAROWANE URZĄDZENIA ──
             Loader {
+                Layout.fillWidth: true
                 source: "PairedDevices.qml"
             }
 
-            Text{
-                text: "Other Devices"
-                color: "white"
-            }
-
+            // Nagłówek sekcji niesparowanych
+            // ── SEKCJA: DOSTĘPNE URZĄDZENIA (ScrollView) ──
             Loader {
+                Layout.fillWidth: true
                 source: "UnpairedDevices.qml"
             }
         }
     }
 }
-

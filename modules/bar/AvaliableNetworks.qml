@@ -8,7 +8,6 @@ import qs.theme
 
 WrapperItem {
     id: root
-    visible: Services.Wifi.wifiModel.length > 0
     implicitHeight: visible ? contentColumn.implicitHeight : 0
 
     ColumnLayout {

@@ -92,18 +92,21 @@ CustomPanel {
                     }
 
                     // Handle
-                    Rectangle {
-                        // NAPRAWIONO: Pozycja x uwzględnia teraz szerokość paska
-                        x: (parent.width - width) * Services.Backlight.percentage 
+Rectangle {
+                        // Wyśrodkowanie pozycji suwaka względem jego własnego środka
+                        x: (parent.width * Services.Backlight.percentage) - (width / 2)
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 3
-                        height: 3
+                        width: 12
+                        height: 12
                         radius: 6
                         color: Colors.foreground
+                        
+                        // Delikatny cień/obwódka dla lepszej widoczności
+                        border.width: 1
+                        border.color: "#20000000"
+
                         Behavior on x {
-                            NumberAnimation {
-                                duration: 80
-                            }
+                            NumberAnimation { duration: 80 }
                         }
                     }
 

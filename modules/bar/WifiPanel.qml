@@ -21,9 +21,8 @@ CustomPanel {
                 right: parent.right
                 margins: 12
             }
-            spacing: 14
+            spacing: 10
 
-            // ── HEADER ──
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
@@ -31,18 +30,18 @@ CustomPanel {
                 Text {
                     text: "Network"
                     font.weight: Font.Bold
-                    color: Colors.foreground || "white"
+                    color: Colors.foreground
                     font.pixelSize: 14
                     Layout.fillWidth: true
                 }
 
-                // Przycisk Odśwież (ikonka obracania)
-                Text {
-                    text: "⟳"
-                    color: refreshArea.containsMouse ? Colors.foreground : (Colors.inactive || "#888888")
-                    font.pixelSize: 18
+                Image{
                     Layout.alignment: Qt.AlignVCenter
-
+                    source: Quickshell.shellDir + "/icons/refresh.svg"
+                    opacity: refreshArea.containsMouse ?  1 : 0.4
+                    sourceSize.width: 20
+                    sourceSize.height: 20
+                    
                     MouseArea {
                         id: refreshArea
                         anchors.fill: parent
@@ -51,15 +50,14 @@ CustomPanel {
                         onClicked: Services.Wifi.rescanWifi()
                     }
 
-                    Behavior on color { ColorAnimation { duration: 100 } }
+                    Behavior on opacity { NumberAnimation { duration: 100 } }
                 }
-
-                // Switch Włącz/Wyłącz WiFi (Styl iOS/macOS)
+                
                 Rectangle {
                     width: 36
                     height: 20
                     radius: 10
-                    color: Services.Wifi.wifiEnabled ? (Colors.green || "#34c759") : (Colors.inactive || "#3e3e3e")
+                    color: Services.Wifi.wifiEnabled ? Colors.green : Colors.red
                     Layout.alignment: Qt.AlignVCenter
 
                     Rectangle {
@@ -86,7 +84,6 @@ CustomPanel {
                 }
             }
 
-            // ── SEKCJE Z SIECIAMI ──
             Loader {
                 Layout.fillWidth: true
                 source: "ConnectedWifi.qml"
@@ -94,6 +91,7 @@ CustomPanel {
 
             Loader {
                 Layout.fillWidth: true
+                visible: Services.Wifi.wifiModel.length > 0
                 source: "AvaliableNetworks.qml"
             }
         }

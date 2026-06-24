@@ -34,12 +34,12 @@ PanelWindow {
             spacing: 5
 
             Loader { source: "Wifi.qml" }
+            Loader { source: "Bluetooth.qml" }
             Loader { source: "Volume.qml" }
             Loader { source: "Notification.qml" }
             Loader { source: "Backlight.qml" }
             Loader { source: "KdeConnect.qml" }
 
-            // Loader { source: "Media.qml" }
             // Loader { source: "CpuSpeed.qml" }
             // Loader { source: "Temperature.qml" }
             // Loader { source: "Cpu.qml" }
@@ -63,6 +63,7 @@ PanelWindow {
 
 
             Loader { source: "Date.qml" }
+            Loader { source: "Battery.qml" }
             Loader { source: "ControlPanel.qml" }
         }
     }

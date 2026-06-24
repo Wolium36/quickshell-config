@@ -11,7 +11,6 @@ import qs.theme
 CustomOsd {
     id: osdRoot
 
-    // Przechowuje informację, co ostatnio zmieniano ("audio" lub "brightness")
     property string osdMode: "audio"
 
     ColumnLayout {
@@ -26,18 +25,7 @@ CustomOsd {
             onTriggered: osdTriggered = false
         }
 
-        // --- NASŁUCHIWANIE DŹWIĘKU ---
-        Connections {
-            target: Services.AudioService.sink ? Services.AudioService.sink.audio : null
 
-            function onVolumeChanged() {
-                osdMode = "audio";
-                osdTriggered = true;
-                hideOsdTimer.restart();
-            }
-        }
-
-        // --- NASŁUCHIWANIE JASNOŚCI MONITOROÓW ---
         Connections {
             target: Services.Backlight
 
@@ -48,7 +36,6 @@ CustomOsd {
             }
         }
         
-        // --- NAGŁÓWEK (NAZWA I PROCENTY) ---
         RowLayout {
             Layout.fillWidth: true
             Layout.leftMargin: 2

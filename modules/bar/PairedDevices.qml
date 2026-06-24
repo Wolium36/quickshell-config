@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell.Bluetooth
 import Quickshell.Widgets
+import qs.theme
 
 WrapperItem{
     Column{
@@ -10,7 +11,9 @@ WrapperItem{
 
         Text{
             text: "Devices"
-            color: "white"
+            color: Colors.foreground
+                            font.weight: Font.Bold
+                font.pixelSize: 12
         }
         
         Repeater {
@@ -37,7 +40,7 @@ WrapperItem{
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.verticalCenter: parent.verticalCenter
                             text: getBluetoothIcon(modelData.icon)
-                            color: "white"
+                            color: Colors.foreground
                             font.pixelSize: 13
                         }                    
                     }
@@ -45,7 +48,7 @@ WrapperItem{
                     Text {
                         anchors.bottom: parent.bottom
                         text: modelData.name
-                        color: "white"
+                        color: Colors.foreground
                         font.pixelSize: 13
                     }
                 }

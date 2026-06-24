@@ -5,25 +5,15 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.UPower
+import qs.services as Services
 import qs.widgets
 import qs.theme
 
 CustomPanel {
     id: topLevel
 
-    //property real percentage: Math.round(UPower.displayDevice.percentage * 100)
-    property real percentage: 67
-    property int isCharging: UPower.displayDevice.state
-    property real energyCapacity: UPower.displayDevice.energyCapacity
-
-    property var profileNames: ({
-            [UPower.PowerSave]: "Power Save",
-            [UPower.Balanced]: "Balanced",
-            [UPower.Performance]: "Performance"
-        })
-
    Item {
-        width: 260
+        width: 320
         height: mainLayout.implicitHeight + 24
 
         ColumnLayout {
@@ -32,7 +22,7 @@ CustomPanel {
                 top: parent.top
                 left: parent.left
                 right: parent.right
-                margins: 14
+                margins: 10
             }
             spacing: 12
 
@@ -49,115 +39,140 @@ CustomPanel {
                 }
 
                 Text {
-                    text: percentage + "%"
+                    text: Services.BatteryService.percentage + "%"
                     font.weight: Font.Bold
                     color: Colors.foreground
                     font.pixelSize: 12
                 }
             }
 
-            // ── PASEK POSTĘPU BATERII ──
-            Rectangle {
+            RowLayout {
                 Layout.fillWidth: true
-                height: 6
-                radius: 3
-                color: Colors.secondary
+                spacing: 8
 
-                Rectangle {
-                    width: parent.width * (topLevel.percentage / 100)
-                    height: parent.height
-                    radius: 3
-                    color: Colors.foreground
+                BatteryIcon {
+                    percentage: 0
+                    // Zakładam, że ikona potrzebuje jawnego koloru lub dopasowania jasności, jeśli była zbyt ciemna
+                }
+               
+                Item {
+                    id: sliderTrack
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 12 // Zmniejszono wysokość, by usunąć zbędny szum wokół paska
 
-                    Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-                    Behavior on color { ColorAnimation { duration: 200 } }
+                    // Tło paska (Track)
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
+                        height: 4
+                        radius: 2
+                        color: "#20ffffff" // Lekko przyciemnione tło dla lepszego kontrastu z wypełnieniem
+                    }
+
+                    // Wypełnienie paska (Fill)
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width * Math.min(Math.max(Services.BatteryService.percentage, 0), 100) / 100
+                        height: 4
+                        radius: 2
+                        color: Colors.foreground
+                        
+                        Behavior on width {
+                            NumberAnimation { duration: 150 } // Delikatnie wydłużony czas dla płynniejszego efektu
+                        }
+                    }
+
+                    // UWAGA: Sekcja "Repeater z kropkami (Tick dots)" została usunięta, 
+                    // ponieważ wprowadzała szum wizualny dla paska, który nie jest interaktywnym suwakiem.
+                }
+
+                BatteryIcon {
+                    percentage: 100
                 }
             }
 
-            // Rozdzielacz sekcji
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: "#25ffffff"
-                Layout.topMargin: 2
-                Layout.bottomMargin: 2
-            }
+            Seperator{}
 
-            // ── SZCZEGÓŁY INFORMACYJNE ──
             GridLayout {
                 columns: 2
                 rowSpacing: 6
                 columnSpacing: 10
                 Layout.fillWidth: true
 
-                // Źródło zasilania
                 Text { text: "Source:"; color: Colors.inactive; font.pixelSize: 11 }
                 Text { 
-                    text: isCharging == 1 ? "Power Adapter" : "Battery"
+                    text: Services.BatteryService.isCharging == 1 ? "Power Adapter" : "Battery"
                     color: Colors.foreground; font.pixelSize: 11; font.weight: Font.Medium 
                 }
 
-                // Kondycja baterii
                 Text { text: "Condition:"; color: Colors.inactive; font.pixelSize: 11 }
                 Text { 
-                    // Bezpieczne dzielenie w przypadku braku odczytu pojemności fabrycznej
-                    text: energyCapacity > 0 ? Math.round(energyCapacity / 46.72 * 100) + "%" : "100%"
+                    text: Services.BatteryService.energyCapacity > 0 ? Math.round(Services.BatteryService.energyCapacity / 46.72 * 100) + "%" : "100%"
                     color: Colors.foreground; font.pixelSize: 11; font.weight: Font.Medium 
                 }
             }
 
-            // Rozdzielacz sekcji
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: "#25ffffff"
-                Layout.topMargin: 2
-                Layout.bottomMargin: 2
-            }
+            Seperator{}
 
-            // ── SEKCJA: PROFILE ZASILANIA ──
             Text {
                 text: "Power Profile"
-                color: Colors.inactive
+                color: Colors.foreground
                 font.pixelSize: 10
                 font.weight: Font.Bold
                 Layout.bottomMargin: -2
             }
 
-RowLayout {
+            RowLayout {
                 Layout.fillWidth: true
                 spacing: 6
 
-                Repeater {
-                    model: [UPower.PowerSaver, UPower.Balanced, UPower.Performance]
+               Repeater {
+                    model: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
 
-                    delegate: Rectangle{
+                    delegate: Rectangle {
                         required property int modelData
                         Layout.fillWidth: true
                         height: 22
                         radius: 4
                         
                         // Sprawdzamy stan aktywny na podstawie enuma
-                        property bool isActive: UPower.profile === modelData
-                        color: isActive ? "white" : profMa.containsMouse ? "#35ffffff" : "#15ffffff"
+                        property bool isActive: PowerProfiles.profile === modelData
+                        color: isActive ? Colors.active : profMa.containsMouse ? Colors.hover : Colors.secondary 
 
-                        Text {
-                            anchors.centerIn: parent
-                            // Jeśli słownik ma mapowanie używamy go, w przeciwnym wypadku wbudowane toString()
-                            text: profileNames[modelData] ? profileNames[modelData] : "XDD"
-                            font.pixelSize: 10
-                            font.weight: isActive ? Font.Bold : Font.Normal
-                            color: isActive ? "black" : "white"
-                        }
-
+                        // MouseArea przeniesiona na samą górę Rectangle, aby prawidłowo łapać kliknięcia na całym przycisku
                         MouseArea {
                             id: profMa
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            
-                            // Bezpośrednie przypisanie nowej wartości enuma
-                            onClicked: UPower.profile = modelData
+                            onClicked: PowerProfiles.profile = modelData
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 8
+                            anchors.rightMargin: 8
+                            spacing: 4
+
+                            Text {
+                                // NAPRAWIONE: Usunięto anchors.centerIn, zastąpiono prawidłowym wyrównaniem Layoutu
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
+                                
+                                text: PowerProfile.toString(modelData) 
+                                font.pixelSize: 10
+                                font.weight: parent.isActive ? Font.Bold : Font.Normal
+                                color: parent.isActive ? "black" : "white" // Zmiana na czarny tekst, gdy tło robi się jasne (Colors.active)
+                            }
+
+                            // Mała kropka sygnalizująca stan po prawej stronie
+                            Rectangle {
+                                width: 4
+                                height: 4
+                                radius: 2
+                                Layout.alignment: Qt.AlignVCenter
+                                color: parent.parent.isActive ? Colors.green : Colors.active // Ukryta lub zielona, zależnie od stanu
+                            }
                         }
                     }
                 }

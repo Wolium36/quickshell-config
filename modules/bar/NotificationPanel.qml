@@ -59,24 +59,24 @@ CustomPanel {
                     }
                 }
 
-                // DND Toggle Switch
                 Rectangle {
                     width: 36
                     height: 20
                     radius: 10
-                    color: Services.NotificationService.doNotDisturb ? "#f38ba8" : "#a6e3a1"
+                    color: Services.NotificationService.doNotDisturb ? Colors.green : Colors.red
+                    Layout.alignment: Qt.AlignVCenter
 
                     Rectangle {
-                        x: Services.NotificationService.doNotDisturb ? 17 : 3
+                        x: Services.NotificationService.doNotDisturb ? 17 : 2
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 14
-                        height: 14
-                        radius: 7
-                        color: "#1e1e2e"
+                        width: 16
+                        height: 16
+                        radius: 8
+                        color: "white"
 
                         Behavior on x {
                             NumberAnimation {
-                                duration: 180
+                                duration: 150
                                 easing.type: Easing.OutCubic
                             }
                         }
@@ -90,7 +90,6 @@ CustomPanel {
                 }
             }
 
-            // ── EMPTY STATE ──
             Text {
                 id: emptyText
                 visible: Services.NotificationService.notifications.length === 0

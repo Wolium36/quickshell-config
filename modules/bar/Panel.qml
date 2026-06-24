@@ -120,7 +120,7 @@ CustomPanel {
                 Layout.fillWidth: true
                 height: 56
                 radius: 6
-                color: Colors.hover
+                color: Colors.secondary
                 opacity: topLevel.currentSong === "Brak mediów" ? 0.6 : 1.0
                 Behavior on opacity { NumberAnimation { duration: 200 } }
 
@@ -273,7 +273,7 @@ CustomPanel {
         Layout.fillWidth: true
         height: 48
         radius: 6
-        color: active ? "#25ffffff" : Colors.hover
+        color: Colors.secondary
         Behavior on color { ColorAnimation { duration: 120 } }
 
         ColumnLayout {
@@ -291,7 +291,7 @@ CustomPanel {
                 text: label
                 color: active ? Colors.foreground : Colors.inactive
                 font.pixelSize: 10
-                font.weight: active ? Font.Medium : Font.Normal
+                font.weight: Font.Medium
                 Behavior on color { ColorAnimation { duration: 120 } }
             }
         }

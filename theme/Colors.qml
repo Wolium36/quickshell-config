@@ -10,15 +10,15 @@ QtObject {
     readonly property color borderSecondary: "#3a3a3a"
     readonly property color behind: "#95505050"
 
-    readonly property color active: "#25ffffff"
+    readonly property color active: "#20ffffff"
     readonly property color inactive: "#8d8d8d"
 
-    readonly property color hover: "#15ffffff"
+    readonly property color hover: "#20ffffff"
 
     /* ===============================
      *  COLORS
      * =============================== */
-    readonly property color red: "#ff0000"
+    readonly property color red: "#c95151"
     readonly property color green: "#53c951"
     readonly property color blue: "#4d7a9e"
     readonly property color yellow: "#b8a268"
@@ -41,4 +41,5 @@ QtObject {
     readonly property color batteryGood: "#77DD77"
     readonly property color batteryCharging: green
     readonly property color batteryLow: red
+    readonly property color battery: "#80FFFFFF"
 }
