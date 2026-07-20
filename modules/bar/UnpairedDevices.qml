@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell.Bluetooth
 import Quickshell.Widgets
+import qs.settings
 
 WrapperItem{
     ScrollView{

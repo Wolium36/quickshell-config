@@ -1,55 +1,30 @@
-import QtQuick
 import Quickshell
 import Quickshell.Widgets
+import QtQuick
+import qs.widgets
 import qs.services as Services
-import qs.theme
+import qs.settings
 
-Rectangle {
-    height: 23
-    width: 35
-    radius: 5
-    color: root.panel ? Colors.active : "transparent"
-    
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.horizontalCenter: parent.horizontalCenter
-    
-    Image {
-        id: icon
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
+BarIcon {
+    id: barButtonr
+    icon: Services.AudioService.icon
 
-        source: Quickshell.shellDir + Services.AudioService.icon
-        sourceSize.width: 24
-        sourceSize.height: 24
-        
-        MouseArea {
-            id: root
-            anchors.fill: parent
+    VolumePanel {
+        id: volumePanel
+        hoverTarget: clickArea
+        panelVisible: panel
+    }
 
-            property bool panel: false
+    VolumePopup {
+        id: volumePopup
+        hoverTarget: clickArea
+        panelVisible: panel
+    }
 
-            hoverEnabled: true
-            onClicked: panel = !panel
-
-            cursorShape: Qt.PointingHandCursor
-
-            VolumePanel {
-                id: volumePanel
-                hoverTarget: root
-                panelVisible: root.panel
-            }
-
-            VolumePopup {
-                id: volumePopup
-                hoverTarget: root
-                panelVisible: root.panel
-            }
-
-            VolumeOsd{
-                id: volumeOsd
-                panelVisible: root.panel
-            }
-        }
+    VolumeOsd{
+        id: volumeOsd
+        hoverTarget: clickArea
+        panelVisible: panel
     }
 }
 

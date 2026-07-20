@@ -1,57 +1,31 @@
+import QtQuick
 import Quickshell
 import Quickshell.Io
-import QtQuick
 import Quickshell.Widgets
 import qs.services as Services
-import qs.theme
+import qs.widgets
+import qs.settings
 
-
-Rectangle {
-    height: 23
-    width: 35
-    radius: 5
-    color: root.panel ? Colors.active : "transparent"
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.horizontalCenter: parent.horizontalCenter
-
-    property real percentage: Services.Backlight.percentage  // 0.0 – 1.0
+BarIcon {
+    id: barButton
+    property real percentage: Services.Backlight.percentage
+    icon: "brightness-high-fill.svg"
     
-    Image {
-        id: icon
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
+    BacklightPanel {
+        id: backlightPanel
+        hoverTarget: clickArea
+        panelVisible: barButton.panel
+    }
 
-        source: Quickshell.shellDir + "/icons/brightness-high-fill.svg"
-        sourceSize.width: 19
-        sourceSize.height: 19
-        
-        MouseArea {
-            id: root
-            anchors.fill: parent
+    BacklightPopup {
+        id: volumePopup
+        hoverTarget: clickArea
+        panelVisible: barButton.panel
+    }
 
-            property bool panel: false
-
-            hoverEnabled: true
-            onClicked: panel = !panel
-
-            cursorShape: Qt.PointingHandCursor
-
-            BacklightPanel {
-                id: backlightPanel
-                hoverTarget: root
-                panelVisible: root.panel
-            }
-
-            BacklightPopup {
-                id: volumePopup
-                hoverTarget: root
-                panelVisible: root.panel
-            }
-
-            BacklightOsd{
-                id: volumeOsd
-                panelVisible: root.panel
-            }
-        }
+    BacklightOsd {
+        id: volumeOsd
+        hoverTarget: clickArea
+        panelVisible: barButton.panel
     }
 }

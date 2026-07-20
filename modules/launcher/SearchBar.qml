@@ -24,14 +24,17 @@ Item {
 
                 sourceSize.width: 24
                 sourceSize.height: 24
+
+                opacity: 0.5
             }            
         }
             
         Text{
             anchors.verticalCenter: parent.verticalCenter
-            color: searchApp == "" ? "#666" : "white"
+            color: "white"
             text: searchApp == "" ? "Search Applications" : searchApp
             font.pixelSize: 14
+            opacity: searchApp == "" ? 0.5 : 1
         }
     }  
 }

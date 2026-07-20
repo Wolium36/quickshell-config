@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell.Bluetooth
 import Quickshell.Widgets
-import qs.theme
+import qs.settings
 
 WrapperItem{
     Column{

@@ -5,37 +5,29 @@ import Quickshell.Io
 import Quickshell.Widgets
 import qs.widgets
 import qs.services as Services
-import qs.theme
+import qs.settings
 
 CustomPanel {
     id: topLevel
 
     Item {
         width: 300
-        height: mainCol.implicitHeight + 16
+        height: mainCol.implicitHeight
 
         ColumnLayout {
             id: mainCol
-            anchors {
-                top: parent.top
-                left: parent.left
-                right: parent.right
-                margins: 8
-            }
-            spacing: 2
+            anchors.fill: parent
+            spacing: 10
 
-            // ── HEADER ──
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 6
-                Layout.rightMargin: 6
-                Layout.bottomMargin: 4
 
                 Text {
                     text: "Backlight"
                     color: Colors.foreground
-                    font.pixelSize: 14
-                    font.weight: 700
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
 
@@ -43,18 +35,16 @@ CustomPanel {
                     text: Math.round(Services.Backlight.percentage * 100) + "%"
                     color: Colors.foreground
                     font.pixelSize: 12
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
                 }
             }
 
-            // ── SLIDER ROW ──
             RowLayout {
+                id: sliderRow
                 Layout.fillWidth: true
-                Layout.leftMargin: 8
-                Layout.rightMargin: 8
-                Layout.bottomMargin: 4
-                spacing: 8
+                spacing: 15
 
-                // Ikona jasności - niska
                 Image {
                     Layout.alignment: Qt.AlignVCenter
                     source: Quickshell.shellDir + "/icons/brightness-low-fill.svg"
@@ -62,13 +52,11 @@ CustomPanel {
                     sourceSize.height: 22
                 }
 
-                // Track
                 Item {
                     id: sliderTrack
                     Layout.fillWidth: true
                     Layout.preferredHeight: 24
 
-                    // Background
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
@@ -77,7 +65,6 @@ CustomPanel {
                         color: "#30ffffff"
                     }
 
-                    // Fill
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width * Services.Backlight.percentage 
@@ -91,9 +78,7 @@ CustomPanel {
                         }
                     }
 
-                    // Handle
-Rectangle {
-                        // Wyśrodkowanie pozycji suwaka względem jego własnego środka
+                    Rectangle {
                         x: (parent.width * Services.Backlight.percentage) - (width / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         width: 12
@@ -101,7 +86,6 @@ Rectangle {
                         radius: 6
                         color: Colors.foreground
                         
-                        // Delikatny cień/obwódka dla lepszej widoczności
                         border.width: 1
                         border.color: "#20000000"
 
@@ -110,7 +94,6 @@ Rectangle {
                         }
                     }
 
-                    // Tick dots every 10% — below the track
                     Repeater {
                         model: 11
                         Rectangle {
@@ -129,11 +112,9 @@ Rectangle {
                         }
                     }
 
-                    // Mouse area
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        // NAPRAWIONO: Odwołania do Services.Backlight zamiast AudioService
                         onClicked: mouse => Services.Backlight.setPercentage(mouse.x / width)
                         onPositionChanged: mouse => {
                             if (pressed)
@@ -146,7 +127,6 @@ Rectangle {
                     }
                 }
 
-                // Ikona jasności - wysoka
                 Image {
                     Layout.alignment: Qt.AlignVCenter
                     source: Quickshell.shellDir + "/icons/brightness-high-fill.svg"

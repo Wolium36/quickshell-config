@@ -6,7 +6,7 @@ import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 import qs.widgets
 import qs.services as Services
-import qs.theme
+import qs.settings
 
 CustomOsd {
     id: osdRoot
@@ -25,16 +25,13 @@ CustomOsd {
         }
 
         Connections {
-            // Bezpieczne powiązanie z obiektem audio
             target: Services.AudioService.sink ? Services.AudioService.sink.audio : null
 
-            // Reakcja na zmianę głośności
             function onVolumeChanged() {
                 osdTriggered = true;
                 hideOsdTimer.restart();
             }
 
-            // Reakcja na zmianę wyciszenia (Mute)
             function onMutedChanged() {
                 osdTriggered = true;
                 hideOsdTimer.restart();
@@ -50,7 +47,7 @@ CustomOsd {
                 text: Services.AudioService.sink ? (Services.AudioService.sink.description || Services.AudioService.sink.name) : "Brak urządzenia"
                 color: Colors.foreground
                 font.pixelSize: 12
-                font.weight: Font.Bold
+                font.weight: Font.Medium
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
@@ -59,7 +56,7 @@ CustomOsd {
                 text: Services.AudioService.muted ? "Mute" : Math.round(Services.AudioService.volume * 100) + "%"
                 color: Colors.foreground
                 font.pixelSize: 12
-                font.weight: Font.Bold
+                font.weight: Font.Medium
             }
         }
 
@@ -70,8 +67,8 @@ CustomOsd {
             Image {
                 Layout.alignment: Qt.AlignVCenter
                 source: Quickshell.shellDir + "/icons/volume-0-fill.svg"
-                sourceSize.width: 24
-                sourceSize.height: 24
+                sourceSize.width: 22
+                sourceSize.height: 22
             }
 
             Item {
@@ -79,7 +76,6 @@ CustomOsd {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 24
 
-                // Tło suwaka
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
@@ -88,7 +84,6 @@ CustomOsd {
                     color: "#30ffffff"
                 }
 
-                // Wypełnienie suwaka
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width * (Services.AudioService.muted ? 0 : Services.AudioService.volume)
@@ -101,11 +96,9 @@ CustomOsd {
                     Behavior on opacity { NumberAnimation { duration: 150 } }
                 }
 
-                // Kropki podziałki co 10%
                 Repeater {
                     model: 11
                     Rectangle {
-                        // Poprawione odwołanie do sliderTrack.width zamiast parent.width
                         x: sliderTrack.width * (index / 10) - width / 2
                         anchors.top: parent.top
                         anchors.topMargin: 18 // Zmniejszone z 20, by kropki nie uciekały na dół
@@ -122,8 +115,8 @@ CustomOsd {
             Image {
                 Layout.alignment: Qt.AlignVCenter
                 source: Quickshell.shellDir + "/icons/volume-3-fill.svg"
-                sourceSize.width: 24
-                sourceSize.height: 24
+                sourceSize.width: 22
+                sourceSize.height: 22
             }
         }
     }

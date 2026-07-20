@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.services as Services
 import qs.widgets
-import qs.theme
+import qs.settings
 
 CustomPanel {
     id: topLevel
@@ -11,8 +11,7 @@ CustomPanel {
     Item {
         id: panel
         width: 360
-        // Dynamiczna wysokość całego okna: nagłówek (ok. 40px) + lista powiadomień
-        height: Math.min(contentCol.spacing + headerRow.implicitHeight + (Services.NotificationService.notifications.length === 0 ? emptyText.implicitHeight + 40 : notifListView.contentHeight) + 24, 500)
+        height: Math.min(contentCol.spacing + headerRow.implicitHeight + (Services.NotificationService.notifications.length === 0 ? emptyText.implicitHeight + 40 : notifListView.contentHeight) + 24,500)
 
         ColumnLayout {
             id: contentCol
@@ -20,11 +19,10 @@ CustomPanel {
                 top: parent.top
                 left: parent.left
                 right: parent.right
-                margins: 12
+                bottom: parent.bottom
             }
-            spacing: 12
+            spacing: 10
 
-            // ── HEADER (Tytuł + Clear All + DND) ──
             RowLayout {
                 id: headerRow
                 Layout.fillWidth: true
@@ -33,12 +31,11 @@ CustomPanel {
                 Text {
                     text: "Notifications"
                     color: Colors.foreground
-                    font.pixelSize: 15
-                    font.weight: Font.Bold
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
                     Layout.fillWidth: true
                 }
 
-                // Przycisk "Clear All"
                 Text {
                     visible: Services.NotificationService.notifications.length > 0
                     text: "Clear All"
@@ -101,17 +98,15 @@ CustomPanel {
                 Layout.bottomMargin: 20
             }
 
-            // ── LISTA POWIADOMIEŃ (ListView z automatyczną wysokością) ──
             ListView {
                 id: notifListView
                 visible: Services.NotificationService.notifications.length > 0
                 Layout.fillWidth: true
-                // Ustala wysokość na podstawie zawartości, ale nie więcej niż limit okna (minus nagłówek)
-                Layout.preferredHeight: Math.min(contentHeight, 400)
+                Layout.preferredHeight: contentHeight
                 model: Services.NotificationService.notifications
-                spacing: 8
+                spacing: 10
                 clip: true
-                interactive: contentHeight > height // Przewijanie myszką działa tylko gdy lista jest długa
+                interactive: contentHeight > height 
 
                 delegate: Rectangle {
                     required property QtObject modelData
@@ -131,10 +126,9 @@ CustomPanel {
                         }
                         spacing: 12
 
-                        // App Icon
                         Rectangle {
-                            width: 36
-                            height: 36
+                            width: 45
+                            height: 45
                             radius: 6
                             color: Colors.hover
                             Layout.alignment: Qt.AlignTop
@@ -157,7 +151,6 @@ CustomPanel {
                             }
                         }
 
-                        // Tekst powiadomienia
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
@@ -189,12 +182,10 @@ CustomPanel {
                                 font.pixelSize: 12
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true
-                                maximumLineCount: 3
                                 elide: Text.ElideRight
                             }
                         }
 
-                        // Przycisk usuwania (X)
                         Rectangle {
                             width: 22
                             height: 22

@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import qs.services as Services
-import qs.theme
+import qs.settings
 
 Item {
     id: root
@@ -45,7 +45,7 @@ Item {
             height: root.tipHeight
             radius: 1
             color: Colors.battery
-            anchors.verticalCenter: parent.verticalCenter // Wyrównanie do środka, zamiast twardego topMargin
+            anchors.verticalCenter: parent.verticalCenter
 
             Rectangle {
                 anchors.left: parent.left

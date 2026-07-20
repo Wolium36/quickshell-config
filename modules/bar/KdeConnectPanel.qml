@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import qs.widgets
-import qs.theme
+import qs.settings
 
 CustomPanel {
     id: topLevel
@@ -14,8 +14,7 @@ CustomPanel {
     function refreshDevices() {
         listProc.running = true;
     }
-    
-    // Uproszczone wywołania asynchroniczne za pomocą .exec()
+
     function sendPing(id) {
         actionProc.exec(["kdeconnect-cli", "-d", id, "--ping"]);
     }
@@ -32,13 +31,12 @@ CustomPanel {
         actionProc.exec(["kdeconnect-cli", "-d", id, "--share-clipboard"]);
     }
     function fetchClipboard(id) {
-        // Pobiera schowek z telefonu i zapisuje do schowka systemowego komputera
         actionProc.exec(["bash", "-c", "kdeconnect-cli -d " + id + " --print-clipboard | wl-copy"]);
     }
 
     Item {
-        width: 250 // Zwiększona szerokość, aby zmieścić wygodną siatkę przycisków
-        height: mainCol.implicitHeight + 16
+        width: 250
+        height: mainCol.implicitHeight 
 
         Component.onCompleted: topLevel.refreshDevices()
 
@@ -135,17 +133,11 @@ CustomPanel {
                 top: parent.top
                 left: parent.left
                 right: parent.right
-                margins: 8
+                bottom: parent.bottom
             }
             spacing: 2
-
-            // ── HEADER ──
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 6
-                Layout.rightMargin: 6
-                Layout.bottomMargin: 4
-
                 Text {
                     text: "KDE Connect"
                     color: Colors.foreground
@@ -174,7 +166,6 @@ CustomPanel {
                 }
             }
 
-            // ── NO DEVICES ──
             Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 36
@@ -187,7 +178,6 @@ CustomPanel {
                 }
             }
 
-            // ── DEVICES ──
             Repeater {
                 model: topLevel.devices
 
@@ -211,15 +201,11 @@ CustomPanel {
 
                         Rectangle {
                             anchors.fill: parent
-                            anchors.leftMargin: 2
-                            anchors.rightMargin: 2
                             radius: 6
                             color: "transparent"
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.leftMargin: 10
-                                anchors.rightMargin: 10
                                 spacing: 8
 
                                 Rectangle {
@@ -253,9 +239,7 @@ CustomPanel {
                         }
                     }
 
-                    // IP info
                     Text {
-                        Layout.leftMargin: 26
                         text: modelData.ip + " · " + modelData.via
                         color: Colors.inactive
                         font.pixelSize: 10
@@ -269,9 +253,6 @@ CustomPanel {
                         rowSpacing: 6
                         columnSpacing: 6
                         visible: modelData.reachable
-                        Layout.leftMargin: 4
-                        Layout.rightMargin: 4
-                        Layout.bottomMargin: 8
 
                         Repeater {
                             model: ["Ping", "Ring", "Mute", "Push Clip", "Pull Clip", "Lock", "Files"]

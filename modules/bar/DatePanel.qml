@@ -3,7 +3,7 @@ import Quickshell.Widgets
 import QtQuick
 import Quickshell.Io
 import qs.widgets
-import qs.theme
+import qs.settings
 
 CustomPanel {
     id: topLevel
@@ -11,8 +11,8 @@ CustomPanel {
     property var out: days()
 
     Item {
-        width: 280
-        height: 270
+        width: calendarGrid.implicitWidth
+        height: mainCol.implicitHeight
 
         SystemClock {
             id: hourClock
@@ -20,13 +20,12 @@ CustomPanel {
         }
         
         Column {
-            id: looks
+            id: mainCol
             anchors.fill: parent
             spacing: 12
-            padding: 16
 
             Row {
-                width: parent.width - 32
+                width: parent.width
                 height: 24
                 
                 Rectangle {
@@ -56,18 +55,16 @@ CustomPanel {
                     }
                 }
 
-                // Nazwa Miesiąca i Roku
                 Text {
                     width: parent.width - 56
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignHCenter
                     text: topLevel.currentMonthLabel()
                     font.pixelSize: 13
-                    font.bold: true // Pogrubiony nagłówek dla lepszej hierarchii
+                    font.bold: true
                     color: Colors.foreground
                 }
 
-                // Przycisk Dalej
                 Rectangle {
                     width: 28
                     height: 28
@@ -96,16 +93,6 @@ CustomPanel {
                 }
             }
 
-            // Separator pod nagłówkiem
-            Rectangle {
-                width: parent.width - 32
-                height: 1
-                color: Colors.hover
-            }
-
-            // ===============================
-            // DNI TYGODNIA
-            // ===============================
             Row {
                 spacing: 6
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -116,15 +103,13 @@ CustomPanel {
                         horizontalAlignment: Text.AlignHCenter
                         text: modelData
                         font.pixelSize: 11
-                        color: Colors.inactive // Użycie koloru z palety tematycznej zamiast "#666"
+                        color: Colors.inactive
                     }
                 }
             }
 
-            // ===============================
-            // SIATKA DNI (Grid)
-            // ===============================
             Grid {
+                id: calendarGrid
                 columns: 7
                 spacing: 6
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -136,12 +121,10 @@ CustomPanel {
                         id: dayCell
                         width: 30
                         height: 30
-                        radius: 8 // Zaokrąglone kafelki dni
+                        radius: 8 
                         
-                        // Kolor tła: Dzisiaj = Biały, Hover = Delikatne podświetlenie szkła, Reszta = Transparent
                         color: modelData.isToday ? Colors.white : (dayMouse.containsMouse ? Colors.hover : "transparent")
-                        
-                        // Skala/Animacja przy najechaniu myszką
+
                         scale: dayMouse.containsMouse ? 1.05 : 1.0
                         Behavior on scale { NumberAnimation { duration: 100 } }
                         Behavior on color { ColorAnimation { duration: 150 } }
@@ -151,10 +134,9 @@ CustomPanel {
                             text: modelData.day
                             font.pixelSize: 12
                             
-                            // Logika kolorów tekstu z palety macOS
                             color: modelData.isToday ? Colors.black 
                                                      : (modelData.outside ? Colors.inactive + "80" : Colors.foreground) 
-                                                       // "80" dodaje 50% przezroczystości dla dni poza bieżącym miesiącem
+                                              
                         }
 
                         MouseArea {
@@ -166,7 +148,7 @@ CustomPanel {
                 }
             }
         }
-        }
+    }
 
     function currentMonthLabel() {
         let year = parseInt(Qt.formatDateTime(hourClock.date, "yyyy"));
@@ -189,7 +171,6 @@ CustomPanel {
     }
 
     function firstDayOfWeek(month, year) {
-        // Zeller — zwraca 0=Mon..6=Sun
         let m = month + 1;
         let y = year;
         if (m < 3) {
@@ -223,7 +204,6 @@ CustomPanel {
         let firstDow = topLevel.firstDayOfWeek(month, year);
         let dimMonth = month;
 
-        // Dni z poprzedniego miesiąca
         if (firstDow > 0) {
             let prevMonth = month - 1;
             let prevYear = year;
@@ -240,7 +220,6 @@ CustomPanel {
                 });
         }
 
-        // Dni bieżącego miesiąca
         let dim = topLevel.daysInMonth(month, year);
         for (let d = 1; d <= dim; d++)
             out.push({
@@ -249,7 +228,6 @@ CustomPanel {
                 outside: false
             });
 
-        // Dni z następnego miesiąca — dopełnij do pełnych tygodni
         let remaining = (7 - (out.length % 7)) % 7;
         for (let d = 1; d <= remaining; d++)
             out.push({

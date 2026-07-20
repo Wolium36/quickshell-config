@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import Quickshell.Networking
 import qs.services as Services
-import qs.theme
+import qs.settings
 
 WrapperItem {
     id: root

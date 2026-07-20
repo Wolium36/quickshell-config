@@ -60,7 +60,6 @@ Singleton {
         return wifiDevice.networks.values;
     }
 
-    // ── Obsługa sygnałów dla sieci (Błędy połączeń) ──
     Connections {
         target: wifiDevice
         
@@ -86,31 +85,29 @@ Singleton {
         }
     }
 
-    // ── Dynamiczna Ikona Stanu Sieci (Uwzględnia stan Internetu) ──
     readonly property string icon: {
         if (ethernetConnected)
-            return Quickshell.shellDir + "/icons/ethernet.svg";
+            return "ethernet.svg";
             
         if (wifiDevice?.connectionState === ConnectionState.Connecting)
-            return Quickshell.shellDir + "/icons/wifi-connecting.svg";
+            return "wifi-connecting.svg";
 
         if (!wifiDevice || !wifiConnected)
-            return Quickshell.shellDir + "/icons/wifi-off.svg";
+            return "wifi-off.svg";
 
         // Jeśli Wi-Fi jest połączone, ale internet jest limitowany lub zablokowany przez Portal
         if (connectivity === NetworkConnectivity.Limited || connectivity === NetworkConnectivity.Portal)
-            return Quickshell.shellDir + "/icons/wifi-alert.svg";
+            return "wifi-alert.svg";
             
         if (networkStrength >= 75)
-            return Quickshell.shellDir + "/icons/wifi-3.svg";
+            return "wifi-3.svg";
         if (networkStrength >= 50)
-            return Quickshell.shellDir + "/icons/wifi-2.svg";
+            return "wifi-2.svg";
         if (networkStrength >= 25)
-            return Quickshell.shellDir + "/icons/wifi-1.svg";
-        return Quickshell.shellDir + "/icons/wifi-0.svg";
+            return "wifi-1.svg";
+        return "wifi-0.svg";
     }
 
-    // ── Funkcje sterujące i zarządzanie połączeniami ──
     function toggleWifi() {
         Networking.wifiEnabled = !Networking.wifiEnabled;
     }
@@ -120,24 +117,15 @@ Singleton {
             wifiDevice.scan();
     }
 
-    /**
-     * Inteligentne łączenie z siecią zgodnie z wytycznymi dokumentacji:
-     * Najpierw próbujemy connect(), a podanie PSK realizujemy tylko gdy znamy hasło
-     */
     function connectToNetwork(network, password) {
         root.lastError = ""; 
         if (password) {
-            // Bezpiecznik z dokumentacji: Podajemy PSK tylko dla wspieranych typów zabezpieczeń
-            // Zakładamy, że typy to: WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae
             network.connectWithPsk(password);
         } else {
             network.connect();
         }
     }
 
-    /**
-     * Usuwa zapisany profil danej sieci z systemu (Zapomnij sieć)
-     */
     function forgetNetwork(network) {
         if (!network || !network.known) return;
         

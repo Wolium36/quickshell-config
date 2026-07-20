@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
 import QtQuick
-import qs.theme
+import qs.settings
 
 WrapperItem {
     SystemClock {
@@ -13,35 +13,30 @@ WrapperItem {
     MouseArea {
         id: root
         implicitWidth: dateRow.implicitWidth + 16
-        implicitHeight: 24
+        implicitHeight: 22
         property bool panel: false
         cursorShape: Qt.PointingHandCursor
         onClicked: panel = !panel
 
         Rectangle {
             anchors.fill: parent
-            radius: 6
+            radius: 5
             color: root.panel ? Colors.active : "transparent"
-            Behavior on color { ColorAnimation { duration: 100 } }
+            border.width: 1
+            border.color: root.panel ? "#30ffffff" : "transparent"
 
             Row {
                 id: dateRow
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: 5
 
-                Image {
-                    anchors.verticalCenter: parent.verticalCenter
-                    source: Quickshell.shellDir + "/icons/calendar.svg"
-                    sourceSize.width: 20
-                    sourceSize.height: 20
-                }
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Qt.formatDateTime(clock.date, "MMM dd ddd hh:mm")
                     font.pixelSize: 13
-                    font.weight: 500
-                    color: "#ffffff"
+                    font.weight: 100
+                    color: Colors.foreground
                 }
             }
         }

@@ -4,7 +4,7 @@ import Quickshell.Widgets
 import Quickshell.Services.UPower
 import QtQuick
 import qs.services as Services
-import qs.theme
+import qs.settings
 
 Rectangle {
     anchors.verticalCenter: parent.verticalCenter
@@ -66,7 +66,7 @@ Rectangle {
         Rectangle {
             width: tipWidth
             height: 7
-anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenter: parent.verticalCenter
             radius: 2
             color: Colors.battery
 
@@ -90,8 +90,9 @@ anchors.verticalCenter: parent.verticalCenter
         onClicked: panel = !panel
 
         cursorShape: Qt.PointingHandCursor
-        
-        BatteryPopup {
+    }
+
+            BatteryPopup {
             id: batteryPopup
             hoverTarget: root
             panelVisible: root.panel
@@ -102,5 +103,4 @@ anchors.verticalCenter: parent.verticalCenter
             hoverTarget: root
             panelVisible: root.panel
         }
-    }
 }

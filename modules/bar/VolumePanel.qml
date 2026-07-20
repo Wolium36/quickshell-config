@@ -5,7 +5,7 @@ import Quickshell.Io
 import Quickshell.Widgets
 import qs.widgets
 import qs.services as Services
-import qs.theme
+import qs.settings
 
 CustomPanel {
     id: topLevel
@@ -16,9 +16,10 @@ CustomPanel {
         devices = Services.AudioService.outputDevices();
     }
 
-    Item {
+    Rectangle {
+        color: "transparent"
         width: 300
-        height: mainCol.implicitHeight + 16
+        height: mainCol.implicitHeight 
 
         Component.onCompleted: topLevel.refreshDevices()
 
@@ -35,30 +36,27 @@ CustomPanel {
                 top: parent.top
                 left: parent.left
                 right: parent.right
-                margins: 8
+                bottom: parent.bottom
             }
-            spacing: 2
+            spacing: 10
 
-            // ── HEADER ──
             RowLayout {
                 id: headerRow
                 Layout.fillWidth: true
-                Layout.leftMargin: 6
-                Layout.rightMargin: 6
-                Layout.bottomMargin: 4
+
 
                 Text {
+                    Layout.fillWidth: true
                     text: "Sound"
                     color: Colors.foreground
-                    font.pixelSize: 14
-                    font.weight: Font.Bold
-                    Layout.fillWidth: true
+                    font.weight: Font.Medium
+                    font.pixelSize: 12
                 }
 
                 Text {
                     text: Math.round(Services.AudioService.volume * 100) + "%"
                     color: Colors.foreground
-                    font.weight: Font.Bold
+                    font.weight: Font.Medium
                     font.pixelSize: 12
                 }
             }
@@ -66,26 +64,20 @@ CustomPanel {
             RowLayout {
                 id: sliderRow
                 Layout.fillWidth: true
-                Layout.leftMargin: 8
-                Layout.rightMargin: 8
-                Layout.bottomMargin: 4
-                spacing: 8
+                spacing: 15
 
-                    Image {
-                        Layout.alignment: Qt.AlignVCenter
-                        source: Quickshell.shellDir + "/icons/volume-0-fill.svg"
-                        sourceSize.width: 24
-                        sourceSize.height: 24
-                    }
-                
-
-                // Track
+                Image {
+                    Layout.alignment: Qt.AlignVCenter
+                    source: Quickshell.shellDir + "/icons/volume-0-fill.svg"
+                    sourceSize.width: 22
+                    sourceSize.height: 22
+                }
+            
                 Item {
                     id: sliderTrack
                     Layout.fillWidth: true
                     Layout.preferredHeight: 24
 
-                    // Background
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
@@ -94,7 +86,6 @@ CustomPanel {
                         color: "#30ffffff"
                     }
 
-                    // Fill
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width * (Services.AudioService.muted ? 0 : Services.AudioService.volume)
@@ -114,9 +105,7 @@ CustomPanel {
                         }
                     }
 
-                    // Handle
-Rectangle {
-                        // Wyśrodkowanie pozycji suwaka względem jego własnego środka
+                    Rectangle {
                         x: (parent.width * Services.AudioService.volume) - (width / 2)
                         anchors.verticalCenter: parent.verticalCenter
                         width: 12
@@ -124,7 +113,6 @@ Rectangle {
                         radius: 6
                         color: Colors.foreground
                         
-                        // Delikatny cień/obwódka dla lepszej widoczności
                         border.width: 1
                         border.color: "#20000000"
 
@@ -133,7 +121,6 @@ Rectangle {
                         }
                     }
 
-                    // Tick dots every 10% — below the track
                     Repeater {
                         model: 11
                         Rectangle {
@@ -152,7 +139,6 @@ Rectangle {
                         }
                     }
 
-                    // Mouse area
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -165,126 +151,108 @@ Rectangle {
                     }
                 }
 
-                // NAPRAWIONO: anchors zmienione na Layout.alignment
                 Image {
                     Layout.alignment: Qt.AlignVCenter
                     source: Quickshell.shellDir + "/icons/volume-3-fill.svg"
-                    sourceSize.width: 24
-                    sourceSize.height: 24
+                    sourceSize.width: 22
+                    sourceSize.height: 22
                 }
             }
             
-            Seperator{}
-            
-            // ── DEVICES ──
-            Repeater {
-                model: topLevel.devices
+            ColumnLayout{
+                spacing: 10
+                
+                Repeater {
+                    model: topLevel.devices
 
-                delegate: Item {
-                    id: deviceItem
-                    required property var modelData
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 32 // Lekko zwiększona wysokość dla lepszego balansu
+                    delegate: Item {
+                        id: deviceItem
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 16
 
-                    property bool active: modelData === Services.AudioService.sink
-                    
-                    // ── LOGIKA DETEKCJI TYPU URZĄDZENIA ──
-                    property string deviceIcon: {
-                        const name = (modelData.name || "").toLowerCase();
-                        const desc = (modelData.description || "").toLowerCase();
-                        console.log("XDD")
-                        // Wykrywanie słuchawek / zestawów nagłownych
-                        if (name.includes("headphone") || desc.includes("headphone") || 
-                            name.includes("headset") || desc.includes("headset")) {
-                            return Quickshell.shellDir + "/icons/headphones.svg";
+                        property bool active: modelData === Services.AudioService.sink
+                        
+                        property string deviceIcon: {
+                            const name = (modelData.name || "").toLowerCase();
+                            const desc = (modelData.description || "").toLowerCase();
+
+                            if (name.includes("headphone") || desc.includes("headphone") || 
+                                name.includes("headset") || desc.includes("headset")) {
+                                return Quickshell.shellDir + "/icons/headphones.svg";
+                            }
+                            
+                            if (name.includes("hdmi") || desc.includes("hdmi") || name.includes("tv")) {
+                                return Quickshell.shellDir + "/icons/tv.svg";
+                            }
+
+                            return Quickshell.shellDir + "/icons/speaker.svg";
                         }
                         
-                        // Wykrywanie ekranów / wyjść TV / HDMI
-                        if (name.includes("hdmi") || desc.includes("hdmi") || name.includes("tv")) {
-                            return Quickshell.shellDir + "/icons/tv.svg";
-                        }
-
-                        // Domyślnie wraca do standardowego głośnika
-                        return Quickshell.shellDir + "/icons/speaker.svg";
-                    }
-                    
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.leftMargin: 2
-                        anchors.rightMargin: 2
-                        radius: 5 // Spójne zaokrąglenie z resztą systemu
-                        color: deviceItem.active ? Colors.secondary : deviceArea.containsMouse ? Colors.hover : "transparent"
-                        Behavior on color { ColorAnimation { duration: 150 } }
-
-                        RowLayout {
+                        Rectangle {
                             anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
-                            spacing: 10
+                            radius: 5 
+                            color:"transparent"
+                            Behavior on color { ColorAnimation { duration: 150 } }
 
-                            // 1. PO LEWEJ: Dynamiczna ikona (zależna od typu urządzenia)
-                            Image {
-                                source: deviceItem.deviceIcon // <── Dynamiczne źródło ikony
-                                sourceSize.width: 14
-                                sourceSize.height: 14
-                                Layout.alignment: Qt.AlignVCenter
-                                opacity: deviceItem.active ? 1.0 : 0.5
-                                Behavior on opacity { NumberAnimation { duration: 150 } }
+                            RowLayout {
+                                anchors.fill: parent
+                                spacing: 10
+
+                                Image {
+                                    source: deviceItem.deviceIcon 
+                                    sourceSize.width: 14
+                                    sourceSize.height: 14
+                                    Layout.alignment: Qt.AlignVCenter
+                                    opacity: deviceItem.active ? 1.0 : 0.5
+                                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                                }
+
+                                Text {
+                                    text: deviceItem.modelData.description || deviceItem.modelData.name
+                                    color: deviceItem.active ? Colors.foreground : Colors.inactive
+                                    font.pixelSize: 12
+                                    font.weight: deviceItem.active ? Font.Medium : Font.Normal
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Behavior on color { ColorAnimation { duration: 150 } }
+                                }
+
+                                Rectangle {
+                                    width: 5
+                                    height: 5
+                                    radius: 2.5
+
+                                    color: deviceItem.active ? Colors.green : Colors.active
+                                    
+
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                                } 
                             }
-                            // 2. PO ŚRODKU: Nazwa urządzenia (wypełnia wolną przestrzeń)
-                            Text {
-                                text: deviceItem.modelData.description || deviceItem.modelData.name
-                                color: deviceItem.active ? Colors.foreground : Colors.inactive
-                                font.pixelSize: 12
-                                font.weight: deviceItem.active ? Font.Medium : Font.Normal
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                                Layout.alignment: Qt.AlignVCenter
-                                Behavior on color { ColorAnimation { duration: 150 } }
+
+                            MouseArea {
+                                id: deviceArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Services.AudioService.setDefaultSink(deviceItem.modelData)
                             }
-
-                            // 3. PO PRAWEJ: Zielona kropka statusu aktywnego wyjścia
-                             Rectangle {
-                                width: 5
-                                height: 5
-                                radius: 2.5
-
-                                color: deviceItem.active ? Colors.green : Colors.active
-                                
-
-                                Layout.alignment: Qt.AlignVCenter
-                                Behavior on opacity { NumberAnimation { duration: 150 } }
-                            } 
-                        }
-
-                        MouseArea {
-                            id: deviceArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: Services.AudioService.setDefaultSink(deviceItem.modelData)
                         }
                     }
                 }
-            }
-
-            Seperator{}
-
-            // ── SOUND PREFERENCES ──
-            Rectangle {
-                height: 32
+            }    
+                    
+            Item {
                 Layout.fillWidth: true
-                radius: 5
-                color: "transparent"
-                Behavior on color { ColorAnimation { duration: 150 } }
-
+                Layout.preferredHeight: prefsLayout.implicitHeight
+                
                 RowLayout {
                     id: prefsLayout
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    spacing: 6
-                    anchors.leftMargin: 12
-                    
+                    anchors.fill: parent
+                    spacing: -18
+                        
                     Image { 
                         source: Quickshell.shellDir + "/icons/sliders.svg"
                         sourceSize: Qt.size(12, 12)
@@ -294,12 +262,12 @@ Rectangle {
                     Text {
                         text: "Sound Preferences"
                         color: prefsMa.containsMouse ? Colors.foreground : Colors.inactive
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                         font.weight: Font.Medium
                         Behavior on color { ColorAnimation { duration: 150 } }
                     }
                 }
-
+                
                 MouseArea {
                     id: prefsMa
                     anchors.fill: parent

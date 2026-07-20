@@ -15,14 +15,14 @@ Singleton {
 
     readonly property string icon: {
         if (muted)
-            return "/icons/volume-mute-fill.svg";
+            return "volume-mute-fill.svg";
         if (volume === 0)
-            return "/icons/volume-0-fill.svg";
+            return "volume-0-fill.svg";
         if (volume <= 0.33)
-            return "/icons/volume-1-fill.svg";
+            return "volume-1-fill.svg";
         if (volume <= 0.66)
-            return "/icons/volume-2-fill.svg";
-        return "/icons/volume-3-fill.svg";
+            return "volume-2-fill.svg";
+        return "volume-3-fill.svg";
     }
 
     PwObjectTracker {

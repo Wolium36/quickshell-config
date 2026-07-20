@@ -4,7 +4,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.Mpris
 import qs.widgets
-import qs.theme
+import qs.settings
 
 CustomPanel {
     id: topLevel
@@ -26,7 +26,6 @@ CustomPanel {
         width: 340
         height: mainCol.implicitHeight
 
-        // Właściwość niezbędna do poprawnego działania odświeżania czasu i suwaka
         property int progressTicker: 0
 
         function formatTime(secs) {
@@ -40,7 +39,6 @@ CustomPanel {
             return m + ":" + (s < 10 ? "0" : "") + s;
         }
 
-        // Ticker pozycji utworu
         Timer {
             interval: 1000
             repeat: true
@@ -53,7 +51,6 @@ CustomPanel {
             }
         }
 
-        // Animacja wejścia panelu
         property real intro: 0
         NumberAnimation on intro {
             from: 0
@@ -73,7 +70,6 @@ CustomPanel {
             anchors.fill: parent
             spacing: 12
 
-            // ── NAGŁÓWEK Z ZIELONĄ KROPKĄ AKTYWNOŚCI ──
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
@@ -98,12 +94,10 @@ CustomPanel {
                 }
             }
 
-            // ── SEKCJA GŁÓWNA: Okładka i informacje ──
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
 
-                // Zaokrąglona okładka albumu
                 Rectangle {
                     width: 54
                     height: 54
@@ -136,7 +130,6 @@ CustomPanel {
                         Behavior on opacity { NumberAnimation { duration: 300 } }
                     }
 
-                    // Ikona aplikacji w razie braku okładki
                     Image {
                         id: appIcon
                         anchors.fill: parent
@@ -152,7 +145,6 @@ CustomPanel {
                         fillMode: Image.PreserveAspectFit
                     }
 
-                    // Domyślna nutka
                     Text {
                         anchors.centerIn: parent
                         visible: artImg.status !== Image.Ready && appIcon.status !== Image.Ready
@@ -162,13 +154,11 @@ CustomPanel {
                     }
                 }
 
-                // Tytuł i wykonawca
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 3
 
-                    // Przewijany tytuł utworu
                     Item {
                         id: titleClip
                         Layout.fillWidth: true
@@ -218,7 +208,6 @@ CustomPanel {
                         }
                     }
 
-                    // Wykonawca
                     Text {
                         text: topLevel.hasPlayer ? (topLevel.player.trackArtist || "Unknown Artist") : ""
                         color: Colors.inactive || "#888888"
@@ -229,7 +218,6 @@ CustomPanel {
                 }
             }
 
-            // ── PASEK POSTĘPU I CZAS ──
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 4
@@ -295,13 +283,11 @@ CustomPanel {
                 }
             }
 
-            // ── ELEMENTY STEROWANIA (KONTROLKI) ──
             RowLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 16
 
-                // Losowo (Shuffle)
                 Item {
                     width: 24; height: 24
                     visible: topLevel.hasPlayer && topLevel.player.shuffleSupported
@@ -322,7 +308,6 @@ CustomPanel {
 
                 Item { Layout.fillWidth: true }
 
-                // Poprzedni utwór (Prev)
                 Item {
                     width: 32; height: 32
                     opacity: (topLevel.hasPlayer && topLevel.player.canGoPrevious) ? 1.0 : 0.25
@@ -338,8 +323,7 @@ CustomPanel {
                         onClicked: if (topLevel.hasPlayer && topLevel.player.canGoPrevious) topLevel.player.previous()
                     }
                 }
-
-                // Odtwarzaj / Pauza (Play/Pause)
+                
                 Rectangle {
                     width: 38; height: 38
                     radius: 19
@@ -348,7 +332,6 @@ CustomPanel {
 
                     Text {
                         anchors.centerIn: parent
-                        // Mała poprawka wyrównania wizualnego dla trójkąta "Play"
                         anchors.horizontalCenterOffset: !topLevel.isPlaying ? 1 : 0
                         text: topLevel.isPlaying ? "⏸" : "▶"
                         color: Colors.foreground || "white"
@@ -363,7 +346,6 @@ CustomPanel {
                     }
                 }
 
-                // Następny utwór (Next)
                 Item {
                     width: 32; height: 32
                     opacity: (topLevel.hasPlayer && topLevel.player.canGoNext) ? 1.0 : 0.25
@@ -383,7 +365,6 @@ CustomPanel {
 
                 Item { Layout.fillWidth: true }
 
-                // Pętla (Loop)
                 Item {
                     width: 24; height: 24
                     visible: topLevel.hasPlayer && topLevel.player.loopSupported

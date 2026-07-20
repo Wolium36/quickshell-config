@@ -1,13 +1,37 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import qs.theme
+import qs.settings
 
 ScrollView {
-    anchors.right: parent.right
-    width: 580
-    height: appsLength <= 8 ? (appsLength * 50) + 5 : 420
+    id: scrollView
+
+    anchors.horizontalCenter: parent.horizontalCenter
+
+    width: 680
+    height: filterApps.length <= 10
+            ? (filterApps.length * 39) + 8
+            : 390
+
+    clip: true
+
+    property int highlightedIndex: 0
+
+    ScrollBar.vertical: ScrollBar {
+        id: vBar
+
+        width: 6
+        policy: ScrollBar.AsNeeded
+
+        background: Item {}
+
+        contentItem: Rectangle {
+            radius: 3
+            color: "#28ffffff"
+        }
+    }
 
     Behavior on height {
         NumberAnimation {
@@ -16,67 +40,145 @@ ScrollView {
         }
     }
 
+    onHighlightedIndexChanged: ensureVisible(highlightedIndex)
+
+    function ensureVisible(index) {
+        if (!scrollView.contentItem)
+            return
+
+        var itemHeight = 39
+        var itemY = index * itemHeight
+        var itemBottom = itemY + itemHeight
+        var cy = scrollView.contentItem.contentY
+        var viewHeight = scrollView.height
+
+        if (itemY < cy)
+            scrollView.contentItem.contentY = itemY
+
+        else if (itemBottom > cy + viewHeight)
+            scrollView.contentItem.contentY = itemBottom - viewHeight
+    }
+
     Column {
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: 580
+        width: parent.width
+        spacing: 4
 
         Repeater {
-            anchors.horizontalCenter: parent.horizontalCenter
             model: filterApps
-            height: 50
-            width: 580
 
             delegate: Rectangle {
-                width: 580
-                height: 50
-                color: modelData.name == appSelect.name ? "#20ffffff" : "transparent"
-                radius: 5
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                property var desktopEntry: DesktopEntries.heuristicLookup(modelData.appId)
 
-                Row {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 15
+                width: 680
+                height: 35
 
-Item {
-    anchors.verticalCenter: parent.verticalCenter
-    width: 30
-    height: 30
+                radius: 8
 
-    // sprawdź czy ikona istnieje
-    property string checkedIcon: Quickshell.iconPath(modelData.icon, true)  // ← check=true
+                color: index === scrollView.highlightedIndex
+                       ? "#20ffffff"
+                       : "transparent"
 
-    Image {
-        id: appIcon
-        anchors.fill: parent
-        source: parent.checkedIcon
-        visible: parent.checkedIcon !== ""
-        fillMode: Image.PreserveAspectFit
-    }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 50
+                    }
+                }
 
-    Rectangle {
-        anchors.fill: parent
-        visible: parent.checkedIcon === ""
-        radius: 6
-        color: Colors.hover
+                property var appData:
+                    modelData.item ? modelData.item : modelData
 
-        Text {
-            anchors.centerIn: parent
-            text: modelData.name.charAt(0).toUpperCase()
-            color: Colors.foreground
-            font.pixelSize: 16
-            font.weight: Font.Bold
-        }
-    }
-}
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: "#fff"
-                        text: modelData.name.charAt(0).toUpperCase() + modelData.name.slice(1)
-                        font.pixelSize: 14
+                RowLayout {
+
+                    anchors.fill: parent
+
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 14
+
+                    spacing: 14
+
+                    Item {
+
+                        width: 24
+                        height: 24
+
+                        Layout.alignment: Qt.AlignVCenter
+
+                        property string checkedIcon:
+                            Quickshell.iconPath(appData.icon, true)
+
+                        IconImage {
+                            anchors.fill: parent
+
+                            source: parent.checkedIcon
+
+                            asynchronous: true
+                            mipmap: true
+
+                            visible: parent.checkedIcon !== ""
+                        }
+
+                        Rectangle {
+
+                            anchors.fill: parent
+                            radius: 8
+                            color: "#25ffffff"
+                            visible: parent.checkedIcon === ""
+
+                            Text {
+                                anchors.centerIn: parent
+
+                                text: appData.name
+                                      ? appData.name.charAt(0).toUpperCase()
+                                      : ""
+
+                                color: "white"
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
+                            }
+                        }
+                    }
+
+
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                            
+                            text: appData.name
+                                  ? appData.name
+                                  : ""
+
+                            color: "white"
+
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+
+                            elide: Text.ElideRight
+                        }
+
+                    Rectangle {
+
+                        width: 26
+                        height: 22
+
+                        radius: 6
+
+                        color: "#15ffffff"
+
+                        Layout.alignment: Qt.AlignVCenter
+
+                        Text {
+
+                            anchors.centerIn: parent
+
+                            text: "↵"
+
+                            color: "#A0ffffff"
+
+                            font.pixelSize: 13
+                            font.weight: Font.Bold
+                        }
                     }
                 }
             }

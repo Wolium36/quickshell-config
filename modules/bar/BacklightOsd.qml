@@ -6,7 +6,7 @@ import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 import qs.widgets
 import qs.services as Services
-import qs.theme
+import qs.settings
 
 CustomOsd {
     id: osdRoot
@@ -31,6 +31,7 @@ CustomOsd {
 
             function onCurrBrightnessChanged() {
                 osdMode = "brightness";
+                //brightnessProc.exec(["ddcutil", "setvcp", "10", Services.Backlight.currBrightness.toString()]);
                 osdTriggered = true;
                 hideOsdTimer.restart();
             }
@@ -71,8 +72,8 @@ Text {
                 Layout.alignment: Qt.AlignVCenter
                 source: 
                     Quickshell.shellDir + "/icons/brightness-low-fill.svg" // upewnij się, że masz taką ikonę
-                sourceSize.width: 24
-                sourceSize.height: 24
+                sourceSize.width: 22
+                sourceSize.height: 22
             }
 
             Item {
@@ -99,7 +100,6 @@ Text {
                     Behavior on opacity { NumberAnimation { duration: 150 } }
                 }
 
-                // Kropki (Ticki) co 10%
                 Repeater {
                     model: 11
                     Rectangle {
@@ -122,9 +122,9 @@ Text {
 
             Image {
                 Layout.alignment: Qt.AlignVCenter
-                source: Quickshell.shellDir + "/icons/brightness-high-fill.svg" // upewnij się, że masz taką ikonę
-                sourceSize.width: 24
-                sourceSize.height: 24
+                source: Quickshell.shellDir + "/icons/brightness-high-fill.svg"
+                sourceSize.width: 22
+                sourceSize.height: 22
             }
         }
     }

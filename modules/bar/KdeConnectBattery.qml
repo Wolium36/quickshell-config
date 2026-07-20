@@ -1,13 +1,10 @@
 import Quickshell
 import QtQuick
-import qs.theme
+import qs.settings
 
 Item {
     id: root
-
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.right: parent.right
-
+    
     property int battery: 0
     property bool charging: false
 
@@ -28,18 +25,19 @@ Item {
     property int tipWidth: 2
     property real fillWidth: (bodyWidth + tipWidth) * battery / 100
 
+    property real bodyHeight: 14
+    property real tipHeight: bodyHeight / 2
+
     Row {
         spacing: 1
         anchors.centerIn: parent
 
-        // Body
         Rectangle {
             width: bodyWidth
-            height: 13
+            height: bodyHeight
             radius: 3
             color: Colors.inactive
 
-            // Fill
             Rectangle {
                 anchors.left: parent.left
                 width: Math.min(fillWidth, bodyWidth)
@@ -60,7 +58,6 @@ Item {
                 }
             }
 
-            // Text
             Row {
                 anchors.centerIn: parent
                 spacing: -1
@@ -85,7 +82,7 @@ Item {
         // Tip
         Rectangle {
             width: tipWidth
-            height: 8
+            height: tipHeight
             anchors.verticalCenter: parent.verticalCenter
             radius: 2
             color: Colors.inactive

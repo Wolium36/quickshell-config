@@ -6,7 +6,7 @@ import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.widgets
-import qs.theme
+import qs.settings
 
 CustomPanel {
     id: topLevel 

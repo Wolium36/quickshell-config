@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import qs.theme
+import qs.settings
 
 Rectangle { 
     Layout.fillWidth: true; 

@@ -4,7 +4,7 @@ import Quickshell.Services.Mpris
 import QtQuick
 import Quickshell.Io
 import QtQuick.Effects
-import qs.theme
+import qs.settings
 
 Rectangle {
     id: root
