@@ -15,7 +15,7 @@ Item {
     property string body: modelData?.body ?? ""
     
     property int rawTimeout: modelData?.timeout ?? -1
-    property int expireTimeout: (rawTimeout > 0) ? rawTimeout : 5000
+    property int expireTimeout: (rawTimeout > 0) ? rawTimeout : 2500
 
     implicitWidth: 320
     implicitHeight: background.implicitHeight

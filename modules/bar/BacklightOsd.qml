@@ -45,7 +45,7 @@ CustomOsd {
 Text {
                 text: osdMode === "audio" 
                     ? (Services.AudioService.sink ? (Services.AudioService.sink.description || Services.AudioService.sink.name) : "Brak urządzenia")
-                    : Services.Backlight.monitorName // <- TUTAJ zmienione z "Jasność monitora"
+                    : Services.Backlight.monitorName
                 color: Colors.foreground
                 font.pixelSize: 12
                 font.weight: Font.Medium
@@ -63,7 +63,6 @@ Text {
             }
         }
 
-        // --- PASEK POSTĘPU ---
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
@@ -71,7 +70,7 @@ Text {
             Image {
                 Layout.alignment: Qt.AlignVCenter
                 source: 
-                    Quickshell.shellDir + "/icons/brightness-low-fill.svg" // upewnij się, że masz taką ikonę
+                    Quickshell.shellDir + "/icons/brightness-low-fill.svg"
                 sourceSize.width: 22
                 sourceSize.height: 22
             }
@@ -80,7 +79,6 @@ Text {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 24
 
-                // Tło paska
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
@@ -89,7 +87,6 @@ Text {
                     color: "#30ffffff"
                 }
 
-                // Wypełnienie paska
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width * Services.Backlight.percentage

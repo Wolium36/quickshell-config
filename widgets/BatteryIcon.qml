@@ -39,7 +39,6 @@ Item {
             }
         }
 
-        // Końcówka baterii
         Rectangle {
             width: root.tipWidth
             height: root.tipHeight
